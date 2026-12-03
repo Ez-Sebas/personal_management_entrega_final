@@ -13,4 +13,10 @@ Cada microservicio tendrá su propio `package.json`, `.env.example`, `.gitignore
 
 ## Estado
 
-En preparación. La instalación, las variables de entorno, los endpoints, los scripts de base de datos, la colección Postman y las direcciones de despliegue se documentarán a medida que se implementen y verifiquen.
+En preparación. Los scripts iniciales de base de datos ya están incluidos. La instalación, las variables de entorno, los endpoints, la colección Postman y las direcciones de despliegue se completarán a medida que se implementen y verifiquen.
+
+## Base de datos
+
+La aplicación usa los esquemas `authentication` y `personal_management` de PostgreSQL en Supabase. En el SQL Editor, ejecute `parametrization/authentication.sql` y luego `parametrization/personal_management.sql`. Ninguno de los scripts crea tablas en `public`.
+
+El script de gestión incluye personas y relaciones ficticias, incluyendo registros sin teléfonos o perfiles. El esquema de autenticación no inserta cuentas de prueba: las cuentas y sus hashes deben crearse mediante el servicio de autenticación.
