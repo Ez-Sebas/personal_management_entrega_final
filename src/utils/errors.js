@@ -11,6 +11,10 @@ function crearError(mensaje, estado = 500, detalles = []) {
   return new ErrorAplicacion(mensaje, estado, detalles);
 }
 
+function registrarError(origen, error) {
+  console.error(`[${origen}] ${error.message}`);
+}
+
 function envolverAsync(controlador) {
   return (req, res, next) => {
     Promise.resolve(controlador(req, res, next)).catch(next);
@@ -59,4 +63,10 @@ function manejadorErrores(error, req, res, next) {
   });
 }
 
-module.exports = { ErrorAplicacion, crearError, envolverAsync, manejadorErrores };
+module.exports = {
+  ErrorAplicacion,
+  crearError,
+  registrarError,
+  envolverAsync,
+  manejadorErrores
+};
