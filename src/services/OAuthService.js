@@ -21,8 +21,7 @@ class OAuthService {
     try {
       const estrategia = this.#obtenerEstrategia(proveedor);
       const state = generarTokenAleatorio();
-      const venceEn = new Date(Date.now() + 10 * 60 * 1000);
-      await this.#repositorio.crearEstadoOAuth(proveedor, generarHashToken(state), venceEn);
+      await this.#repositorio.crearEstadoOAuth(proveedor, generarHashToken(state));
       return estrategia.crearURLAutorizacion(state);
     } catch (error) {
       registrarError('OAuthService.iniciar', error);
@@ -71,8 +70,7 @@ class OAuthService {
 
       const cuenta = await this.#repositorio.crearOVincularCuentaOAuth(perfil);
       const codigo = generarTokenAleatorio();
-      const venceEn = new Date(Date.now() + 5 * 60 * 1000);
-      await this.#repositorio.crearCodigoOAuth(cuenta.id, generarHashToken(codigo), venceEn);
+      await this.#repositorio.crearCodigoOAuth(cuenta.id, generarHashToken(codigo));
 
       const destino = new URL(this.#configuracion.oauth.appRedirectUrl);
       destino.searchParams.set('codigo', codigo);

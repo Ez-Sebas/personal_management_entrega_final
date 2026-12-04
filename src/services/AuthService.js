@@ -16,7 +16,6 @@ const {
 const { emitirJWT } = require('../utils/jwt');
 
 const EVENTO_CODIGO_VERIFICACION = 'codigo-verificacion-solicitado';
-const TIEMPO_CODIGO_MS = 15 * 60 * 1000;
 
 class AuthService {
   #repositorio;
@@ -37,14 +36,12 @@ class AuthService {
       const password = validarPassword(datos.password);
       const passwordHash = await generarHashPassword(password);
       const codigo = generarCodigoVerificacion();
-      const venceEn = new Date(Date.now() + TIEMPO_CODIGO_MS);
 
       const cuenta = await this.#repositorio.crearCuentaPendiente({
         correo,
         nombre,
         passwordHash,
-        codigoHash: generarHashToken(codigo, this.#configuracion.jwtSecret),
-        venceEn
+        codigoHash: generarHashToken(codigo, this.#configuracion.jwtSecret)
       });
 
       await this.#eventBus.publicar(EVENTO_CODIGO_VERIFICACION, {
@@ -82,11 +79,9 @@ class AuthService {
     try {
       const correo = validarCorreo(datos.correo);
       const codigo = generarCodigoVerificacion();
-      const venceEn = new Date(Date.now() + TIEMPO_CODIGO_MS);
       const cuenta = await this.#repositorio.reenviarCodigo(
         correo,
-        generarHashToken(codigo, this.#configuracion.jwtSecret),
-        venceEn
+        generarHashToken(codigo, this.#configuracion.jwtSecret)
       );
 
       if (cuenta) {

@@ -19,7 +19,7 @@ class AuthRepository {
     return resultado.rows[0] || null;
   }
 
-  async crearCuentaPendiente({ correo, nombre, passwordHash, codigoHash, venceEn }) {
+  async crearCuentaPendiente({ correo, nombre, passwordHash, codigoHash }) {
     return this.#enTransaccion(async client => {
       const resultado = await client.query(
         `INSERT INTO authentication.cuentas (correo, nombre, password_hash)
@@ -29,7 +29,7 @@ class AuthRepository {
       );
       const cuenta = resultado.rows[0];
 
-      await this.#guardarCodigoVerificacion(client, cuenta.id, codigoHash, venceEn);
+      await this.#guardarCodigoVerificacion(client, cuenta.id, codigoHash);
       return this.#mapearCuenta(cuenta);
     });
   }
@@ -86,7 +86,7 @@ class AuthRepository {
     });
   }
 
-  async reenviarCodigo(correo, codigoHash, venceEn) {
+  async reenviarCodigo(correo, codigoHash) {
     return this.#enTransaccion(async client => {
       const resultado = await client.query(
         `SELECT id, correo, nombre, correo_verificado
@@ -100,16 +100,17 @@ class AuthRepository {
         return null;
       }
 
-      await this.#guardarCodigoVerificacion(client, cuenta.id, codigoHash, venceEn);
+      await this.#guardarCodigoVerificacion(client, cuenta.id, codigoHash);
       return cuenta;
     });
   }
 
-  async crearEstadoOAuth(proveedor, stateHash, venceEn) {
+  async crearEstadoOAuth(proveedor, stateHash) {
     await this.#pool.query(
-      `INSERT INTO authentication.oauth_states (state_hash, proveedor, vence_en)
-       VALUES ($1, $2, $3)`,
-      [stateHash, proveedor, venceEn]
+      `INSERT INTO authentication.oauth_states
+         (state_hash, proveedor, creado_en, vence_en)
+       VALUES ($1, $2, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP + INTERVAL '10 minutes')`,
+      [stateHash, proveedor]
     );
   }
 
@@ -191,11 +192,12 @@ class AuthRepository {
     });
   }
 
-  async crearCodigoOAuth(cuentaId, codigoHash, venceEn) {
+  async crearCodigoOAuth(cuentaId, codigoHash) {
     await this.#pool.query(
-      `INSERT INTO authentication.oauth_codigos (codigo_hash, cuenta_id, vence_en)
-       VALUES ($1, $2, $3)`,
-      [codigoHash, cuentaId, venceEn]
+      `INSERT INTO authentication.oauth_codigos
+         (codigo_hash, cuenta_id, creado_en, vence_en)
+       VALUES ($1, $2, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP + INTERVAL '5 minutes')`,
+      [codigoHash, cuentaId]
     );
   }
 
@@ -224,18 +226,25 @@ class AuthRepository {
     return resultado.rows[0] ? this.#mapearCuenta(resultado.rows[0]) : null;
   }
 
-  async #guardarCodigoVerificacion(client, cuentaId, codigoHash, venceEn) {
+  async #guardarCodigoVerificacion(client, cuentaId, codigoHash) {
     await client.query(
       `INSERT INTO authentication.codigos_verificacion
          (cuenta_id, codigo_hash, creado_en, vence_en, intentos, usado_en)
-       VALUES ($1, $2, CURRENT_TIMESTAMP, $3, 0, NULL)
+       VALUES (
+         $1,
+         $2,
+         CURRENT_TIMESTAMP,
+         CURRENT_TIMESTAMP + INTERVAL '15 minutes',
+         0,
+         NULL
+       )
        ON CONFLICT (cuenta_id) DO UPDATE
        SET codigo_hash = EXCLUDED.codigo_hash,
            creado_en = CURRENT_TIMESTAMP,
-           vence_en = EXCLUDED.vence_en,
+           vence_en = CURRENT_TIMESTAMP + INTERVAL '15 minutes',
            intentos = 0,
            usado_en = NULL`,
-      [cuentaId, codigoHash, venceEn]
+      [cuentaId, codigoHash]
     );
   }
 

@@ -24,8 +24,8 @@ function crearRepositorioFalso() {
   return {
     estados,
     codigos,
-    async crearEstadoOAuth(proveedor, hash, venceEn) {
-      estados.set(hash, { proveedor, venceEn, consumido: false });
+    async crearEstadoOAuth(proveedor, hash) {
+      estados.set(hash, { proveedor, consumido: false });
     },
     async consumirEstadoOAuth(proveedor, hash) {
       const estado = estados.get(hash);
@@ -36,8 +36,8 @@ function crearRepositorioFalso() {
     async crearOVincularCuentaOAuth() {
       return cuenta;
     },
-    async crearCodigoOAuth(cuentaId, hash, venceEn) {
-      codigos.set(hash, { cuentaId, venceEn, usado: false });
+    async crearCodigoOAuth(cuentaId, hash) {
+      codigos.set(hash, { cuentaId, usado: false });
     },
     async consumirCodigoOAuth(hash) {
       const codigo = codigos.get(hash);
