@@ -1,4 +1,5 @@
 const PdfService = require('./PdfService');
+const { registrarError } = require('../utils/errors');
 
 class ReporteService {
   #gestionClient;
@@ -10,13 +11,18 @@ class ReporteService {
   }
 
   async generar(correo, authorization) {
-    const personas = await this.#gestionClient.obtenerPersonas(authorization);
-    const fechaGeneracion = new Date();
-    const pdf = await this.#pdfService.generar(personas, correo, fechaGeneracion);
-    return {
-      pdf,
-      nombreArchivo: `reporte_personas_${PdfService.fechaBogota(fechaGeneracion)}.pdf`
-    };
+    try {
+      const personas = await this.#gestionClient.obtenerPersonas(authorization);
+      const fechaGeneracion = new Date();
+      const pdf = await this.#pdfService.generar(personas, correo, fechaGeneracion);
+      return {
+        pdf,
+        nombreArchivo: `reporte_personas_${PdfService.fechaBogota(fechaGeneracion)}.pdf`
+      };
+    } catch (error) {
+      registrarError('ReporteService.generar', error);
+      throw error;
+    }
   }
 }
 
