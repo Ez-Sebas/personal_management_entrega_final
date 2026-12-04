@@ -1,5 +1,5 @@
 const Usuario = require('../models/Usuario');
-const { crearError } = require('../utils/errors');
+const { crearError, registrarError } = require('../utils/errors');
 
 class UsuarioService {
   #repositorio;
@@ -13,74 +13,99 @@ class UsuarioService {
   }
 
   async listar() {
-    const filas = await this.#repositorio.listarActivos();
-    return filas.map(fila => this.#mapearFila(fila).toJSON());
+    try {
+      const filas = await this.#repositorio.listarActivos();
+      return filas.map(fila => this.#mapearFila(fila).toJSON());
+    } catch (error) {
+      registrarError('UsuarioService.listar', error);
+      throw error;
+    }
   }
 
   async obtenerDetalle(id) {
-    const consulta = new Usuario({ id });
-    const fila = await this.#repositorio.buscarPorId(consulta.id);
-    if (!fila) {
-      throw crearError('Usuario no encontrado', 404);
-    }
+    try {
+      const consulta = new Usuario({ id });
+      const fila = await this.#repositorio.buscarPorId(consulta.id);
+      if (!fila) {
+        throw crearError('Usuario no encontrado', 404);
+      }
 
-    const usuario = this.#mapearFila(fila);
-    const [telefonos, perfiles] = await Promise.all([
-      this.#telefonoService.listarPorUsuario(usuario.id),
-      this.#perfilSocialService.listarPorUsuario(usuario.id)
-    ]);
-    telefonos.forEach(telefono => usuario.agregarTelefono(telefono));
-    perfiles.forEach(perfil => usuario.agregarPerfilSocial(perfil));
-    return usuario.toJSON();
+      const usuario = this.#mapearFila(fila);
+      const [telefonos, perfiles] = await Promise.all([
+        this.#telefonoService.listarPorUsuario(usuario.id),
+        this.#perfilSocialService.listarPorUsuario(usuario.id)
+      ]);
+      telefonos.forEach(telefono => usuario.agregarTelefono(telefono));
+      perfiles.forEach(perfil => usuario.agregarPerfilSocial(perfil));
+      return usuario.toJSON();
+    } catch (error) {
+      registrarError('UsuarioService.obtenerDetalle', error);
+      throw error;
+    }
   }
 
   async crear(datos = {}) {
-    const usuario = new Usuario({
-      primerNombre: datos.primerNombre,
-      segundoNombre: datos.segundoNombre,
-      primerApellido: datos.primerApellido,
-      segundoApellido: datos.segundoApellido,
-      fechaNacimiento: datos.fechaNacimiento,
-      ciudadDomicilio: datos.ciudadDomicilio,
-      estado: 1
-    });
-    usuario.validarDatos();
+    try {
+      const usuario = new Usuario({
+        primerNombre: datos.primerNombre,
+        segundoNombre: datos.segundoNombre,
+        primerApellido: datos.primerApellido,
+        segundoApellido: datos.segundoApellido,
+        fechaNacimiento: datos.fechaNacimiento,
+        ciudadDomicilio: datos.ciudadDomicilio,
+        estado: 1
+      });
+      usuario.validarDatos();
 
-    const guardado = await this.#repositorio.crear(usuario);
-    return this.obtenerDetalle(guardado.id);
+      const guardado = await this.#repositorio.crear(usuario);
+      return await this.obtenerDetalle(guardado.id);
+    } catch (error) {
+      registrarError('UsuarioService.crear', error);
+      throw error;
+    }
   }
 
   async actualizar(id, datos = {}) {
-    const usuario = new Usuario({
-      id,
-      primerNombre: datos.primerNombre,
-      segundoNombre: datos.segundoNombre,
-      primerApellido: datos.primerApellido,
-      segundoApellido: datos.segundoApellido,
-      fechaNacimiento: datos.fechaNacimiento,
-      ciudadDomicilio: datos.ciudadDomicilio
-    });
-    usuario.validarDatos();
+    try {
+      const usuario = new Usuario({
+        id,
+        primerNombre: datos.primerNombre,
+        segundoNombre: datos.segundoNombre,
+        primerApellido: datos.primerApellido,
+        segundoApellido: datos.segundoApellido,
+        fechaNacimiento: datos.fechaNacimiento,
+        ciudadDomicilio: datos.ciudadDomicilio
+      });
+      usuario.validarDatos();
 
-    const actualizado = await this.#repositorio.actualizar(usuario);
-    if (!actualizado) {
-      throw crearError('Usuario no encontrado', 404);
+      const actualizado = await this.#repositorio.actualizar(usuario);
+      if (!actualizado) {
+        throw crearError('Usuario no encontrado', 404);
+      }
+      return await this.obtenerDetalle(actualizado.id);
+    } catch (error) {
+      registrarError('UsuarioService.actualizar', error);
+      throw error;
     }
-    return this.obtenerDetalle(actualizado.id);
   }
 
   async eliminar(id) {
-    const consulta = new Usuario({ id });
-    const existe = await this.#repositorio.buscarPorId(consulta.id);
-    if (!existe) {
-      throw crearError('Usuario no encontrado', 404);
-    }
+    try {
+      const consulta = new Usuario({ id });
+      const existe = await this.#repositorio.buscarPorId(consulta.id);
+      if (!existe) {
+        throw crearError('Usuario no encontrado', 404);
+      }
 
-    const desactivado = await this.#repositorio.desactivar(consulta.id);
-    if (!desactivado) {
-      throw crearError('Usuario no encontrado', 404);
+      const desactivado = await this.#repositorio.desactivar(consulta.id);
+      if (!desactivado) {
+        throw crearError('Usuario no encontrado', 404);
+      }
+      return { mensaje: 'Usuario eliminado correctamente' };
+    } catch (error) {
+      registrarError('UsuarioService.eliminar', error);
+      throw error;
     }
-    return { mensaje: 'Usuario eliminado correctamente' };
   }
 
   #mapearFila(fila) {
