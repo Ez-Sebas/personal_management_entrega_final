@@ -140,4 +140,4 @@ Los errores de entrada responden `400`; sesión inválida `401`; cuenta no verif
 
 La colección está en `postman/coleccion_personal_management.json`. Configure sus variables `authUrl`, `gestionUrl` y `reportesUrl` con las direcciones públicas después del despliegue. El código de verificación se obtiene del correo de EmailJS y se ingresa en `codigoVerificacion`; OAuth se completa desde navegador y luego se intercambia el código de un solo uso.
 
-Pendiente para la entrega final: elegir plataforma, desplegar y reemplazar las direcciones de ejemplo en Postman; capturar evidencias sin secretos en `docs/evidencias/`; generar `docs/reporte_ejemplo.pdf` desde reportes desplegado; y registrar en esta tabla las plataformas y URLs públicas.
+Pendiente para la entrega final: crear y verificar los servicios en Render, reemplazar las direcciones locales de Postman por los dominios públicos, capturar evidencias sin secretos en `docs/evidencias/` y generar `docs/reporte_ejemplo.pdf` desde el microservicio de reportes desplegado.
