@@ -18,7 +18,7 @@ class EmailService {
       await emailjs.send(
         serviceId,
         templateId,
-        { to_email: correo, nombre, codigo },
+        { to_email: correo, nombre, passcode: codigo, time: 15 },
         { publicKey, privateKey }
       );
     } catch (error) {
