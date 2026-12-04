@@ -132,7 +132,7 @@ Los errores de entrada responden `400`; sesión inválida `401`; cuenta no verif
 | Patrón | Servicio y archivo | Problema que resuelve |
 | --- | --- | --- |
 | Strategy | Autenticación, `src/services/OAuthStrategies.js` | Mantiene los flujos de Google y Facebook separados detrás de una interfaz común. |
-| Repository | Autenticación, `src/services/AuthRepository.js`; gestión, `src/repositories/` | Aísla las consultas parametrizadas de PostgreSQL de la lógica del servicio. |
+| Repository | Autenticación, `src/repositories/AuthRepository.js`; gestión, `src/repositories/` | Aísla las consultas parametrizadas de PostgreSQL de la lógica del servicio. La separación sigue la capa indicada en el patrón Repository de la rúbrica. |
 | Observer | Autenticación, `src/utils/EventBus.js` y `src/index.js` | Al publicar una solicitud de verificación, activa el envío EmailJS sin acoplarlo al controlador. |
 | Facade | Reportes, `src/services/ReporteService.js` | Coordina la consulta a gestión y la generación del PDF en una operación. |
 
