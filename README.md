@@ -11,6 +11,15 @@ Backend en Node.js para administrar personas, teléfonos y perfiles sociales, co
 
 Cada microservicio tendrá su propio `package.json`, `.env.example`, `.gitignore` y código bajo `src/`. Los servicios se desplegarán de forma independiente.
 
-## Estado
+## Microservicio de reportes
 
-En preparación. La instalación, las variables de entorno, los endpoints, los scripts de base de datos, la colección Postman y las direcciones de despliegue se documentarán a medida que se implementen y verifiquen.
+Requiere Node.js 20.12 o superior. Genera el PDF con `pdfkit`, declarado en `package.json` e instalable con `npm install pdfkit`.
+
+1. Copie `.env.example` a `.env`.
+2. Configure `JWT_SECRET` con el mismo valor de los microservicios de autenticación y gestión.
+3. Configure `PERSONAL_MANAGEMENT_URL` con la URL pública HTTPS del servicio de gestión. Para desarrollo local se permite `http://localhost:3000`.
+4. Ejecute `npm install` para restaurar las dependencias y `npm start`.
+
+El endpoint protegido `GET /api/reportes/personas` reenvía el token a gestión, obtiene los detalles de las personas activas y responde `application/pdf` como archivo adjunto. Si gestión no está disponible, se devuelve un error JSON `502` o `503`.
+
+Ejecute `npm test` para las pruebas automatizadas.
