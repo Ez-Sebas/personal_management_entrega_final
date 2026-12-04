@@ -21,19 +21,19 @@ Las cuentas de autenticación son distintas de las personas registradas en gesti
 | Rama | Servicio | Plataforma | Dirección pública |
 | --- | --- | --- | --- |
 | `main` | Documentación, SQL y colección Postman | — | — |
-| `srv-autenticacion` | Registro, verificación, Google/Facebook y JWT | Pendiente de elegir | Pendiente de despliegue |
-| `srv-gestion` | CRUD protegido de personas y relaciones | Pendiente de elegir | Pendiente de despliegue |
-| `srv-reportes` | Reporte PDF protegido | Pendiente de elegir | Pendiente de despliegue |
+| `srv-autenticacion` | Registro, verificación, Google/Facebook y JWT | Render | Pendiente de despliegue |
+| `srv-gestion` | CRUD protegido de personas y relaciones | Render | Pendiente de despliegue |
+| `srv-reportes` | Reporte PDF protegido | Render | Pendiente de despliegue |
 
-El despliegue se realizará en Vercel o Render cuando se defina la plataforma y se configuren sus variables de entorno. Se deben desplegar autenticación y gestión antes que reportes.
+Se seleccionó Render. Las direcciones públicas se añadirán después de crear los servicios.
 
-### Pasos de despliegue
+### Despliegue en Render
 
-1. Crear un servicio independiente por cada rama de microservicio, conectado al repositorio y con esa rama seleccionada.
-2. Configurar Node.js 20.12 o superior, la raíz del proyecto y los comandos `npm install` y `npm start`.
-3. Cargar en el panel las variables requeridas por el `.env.example` de esa rama; no copiar secretos a Git.
-4. Desplegar autenticación y gestión, registrar las URLs HTTPS resultantes como callbacks de Google/Facebook y configurar `PERSONAL_MANAGEMENT_URL` en reportes.
-5. Desplegar reportes y comprobar `GET /` en cada servicio. Registrar plataforma y URL en la tabla anterior.
+1. En Render, cree un **Web Service** conectado al repositorio para cada microservicio y seleccione su rama (`srv-autenticacion`, `srv-gestion` o `srv-reportes`). La raíz del servicio es la raíz del repositorio en esa rama.
+2. Use Node.js 20.12 o superior, el comando de compilación `npm install` y el comando de inicio `npm start`.
+3. Configure en el panel las variables indicadas por el `.env.example` de cada rama. No suba `.env` ni secretos a Git.
+4. Despliegue autenticación y gestión. Use las URLs HTTPS generadas para los callbacks de Google/Facebook y configure `PERSONAL_MANAGEMENT_URL` en reportes con la URL HTTPS de gestión.
+5. Despliegue reportes y compruebe `GET /` en los tres servicios. Complete las direcciones públicas en la tabla y en las variables de la colección Postman.
 
 ## Base de datos
 
