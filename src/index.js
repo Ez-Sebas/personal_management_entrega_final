@@ -3,7 +3,7 @@ require('dotenv').config();
 const { cargarConfiguracion } = require('./config/environment');
 const { crearPool, verificarConexion } = require('./config/database');
 const crearApp = require('./config/app');
-const AuthRepository = require('./services/AuthRepository');
+const AuthRepository = require('./repositories/AuthRepository');
 const AuthService = require('./services/AuthService');
 const EmailService = require('./services/EmailService');
 const OAuthService = require('./services/OAuthService');
