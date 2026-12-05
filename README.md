@@ -21,19 +21,19 @@ Las cuentas de autenticación son distintas de las personas registradas en gesti
 | Rama | Servicio | Plataforma | Dirección pública |
 | --- | --- | --- | --- |
 | `main` | Documentación, SQL y colección Postman | — | — |
-| `srv-autenticacion` | Registro, verificación, Google/Facebook y JWT | Render | Pendiente de despliegue |
-| `srv-gestion` | CRUD protegido de personas y relaciones | Render | Pendiente de despliegue |
-| `srv-reportes` | Reporte PDF protegido | Render | Pendiente de despliegue |
+| `srv-autenticacion` | Registro, verificación, Google/Facebook y JWT | Render | https://srv-autenticacion-nu2g.onrender.com |
+| `srv-gestion` | CRUD protegido de personas y relaciones | Render | https://srv-gestion-x319.onrender.com |
+| `srv-reportes` | Reporte PDF protegido | Render | https://srv-reportes-ir9g.onrender.com |
 
-Se seleccionó Render. Las direcciones públicas se añadirán después de crear los servicios.
+Los tres servicios están desplegados en Render. Se comprobó que `GET /` responde correctamente.
 
 ### Despliegue en Render
 
-1. En Render, cree un **Web Service** conectado al repositorio para cada microservicio y seleccione su rama (`srv-autenticacion`, `srv-gestion` o `srv-reportes`). La raíz del servicio es la raíz del repositorio en esa rama.
-2. Use Node.js 20.12 o superior, el comando de compilación `npm install` y el comando de inicio `npm start`.
-3. Configure en el panel las variables indicadas por el `.env.example` de cada rama. No suba `.env` ni secretos a Git.
-4. Despliegue autenticación y gestión. Use las URLs HTTPS generadas para los callbacks de Google/Facebook y configure `PERSONAL_MANAGEMENT_URL` en reportes con la URL HTTPS de gestión.
-5. Despliegue reportes y compruebe `GET /` en los tres servicios. Complete las direcciones públicas en la tabla y en las variables de la colección Postman.
+1. Cree un **Web Service** conectado al repositorio para cada microservicio y seleccione la rama correspondiente. Deje **Root Directory** vacío porque el servicio está en la raíz de su rama.
+2. Use Node.js 20.12 o superior, `npm ci` como comando de compilación y `npm start` como comando de inicio. Render asigna automáticamente la variable `PORT`.
+3. Configure en Render las variables indicadas por el `.env.example` de cada rama. No suba `.env` ni secretos a Git. Use el mismo `JWT_SECRET` en los tres servicios.
+4. Despliegue autenticación y gestión antes de reportes. Configure los callbacks OAuth con la URL pública de autenticación y `PERSONAL_MANAGEMENT_URL` con la URL pública de gestión.
+5. Compruebe `GET /` en las tres direcciones públicas. Las URLs vigentes están en la tabla anterior y en las variables de la colección Postman.
 
 ## Base de datos
 
@@ -50,15 +50,15 @@ Use Node.js 20.12 o superior. Cada servicio vive en su rama y tiene su propio `p
 
 ```powershell
 git clone https://github.com/Ez-Sebas/personal_management_entrega_final.git
-git switch srv-autenticacion
-npm install
-Copy-Item .env.example .env
-npm start
+Set-Location personal_management_entrega_final
+git worktree add ..\personal_management_autenticacion srv-autenticacion
+git worktree add ..\personal_management_gestion srv-gestion
+git worktree add ..\personal_management_reportes srv-reportes
 ```
 
-Repita el proceso en ramas de gestión y reportes; use una terminal por servicio. Configure las variables en el `.env` local antes de iniciar. No suba `.env`, credenciales, claves ni `node_modules`.
+Cada carpeta de trabajo corresponde a una rama y mantiene su propio `.env`. En cada carpeta, ejecute `npm ci`, copie `.env.example` a `.env`, configure sus valores y ejecute `npm start`. Abra una terminal por servicio. No suba `.env`, credenciales, claves ni `node_modules`.
 
-Para validar cada servicio ejecute `npm test`. En reportes, `npm install` instala `pdfkit`, el paquete que genera el documento.
+Para validar cada servicio ejecute `npm test`. En reportes, `npm ci` instala `pdfkit`, el paquete que genera el documento.
 
 ## Variables de entorno
 
@@ -69,7 +69,7 @@ Copie el `.env.example` de cada rama. Los valores reales se configuran localment
 | `DATABASE_URL` | Autenticación y gestión | Cadena de conexión PostgreSQL de Supabase con SSL. |
 | `JWT_SECRET` | Los tres servicios | La misma clave aleatoria de al menos 32 bytes para firmar y validar JWT HS256. |
 | `JWT_EXPIRES_IN` | Autenticación | Duración configurable del JWT, por ejemplo `1h`. |
-| `PORT`, `NODE_ENV`, `CORS_ORIGIN` | Los tres servicios | Puerto, entorno y orígenes permitidos. |
+| `PORT`, `NODE_ENV`, `CORS_ORIGIN` | Los tres servicios | Render asigna `PORT`; `NODE_ENV` identifica el entorno y `CORS_ORIGIN` define los orígenes permitidos. |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_CALLBACK_URL` | Autenticación | Credenciales y URL de retorno OAuth de Google. |
 | `FACEBOOK_APP_ID`, `FACEBOOK_APP_SECRET`, `FACEBOOK_GRAPH_VERSION`, `FACEBOOK_CALLBACK_URL` | Autenticación | Credenciales, versión de Graph API y URL de retorno OAuth de Facebook. |
 | `APP_REDIRECT_URL` | Autenticación | Destino del callback; para probar sin la app, use `/api/auth/oauth/resultado`. |
@@ -84,7 +84,14 @@ https://<url-publica-autenticacion>/api/auth/google/callback
 https://<url-publica-autenticacion>/api/auth/facebook/callback
 ```
 
-`APP_REDIRECT_URL` puede ser `https://<url-publica-autenticacion>/api/auth/oauth/resultado` para mostrar el código temporal de prueba. El JWT no se envía en la URL. Para EmailJS, la plantilla debe usar `to_email`, `nombre` y `codigo`; el código es de un solo uso y vence en 15 minutos.
+En este despliegue, las URLs de retorno de Google y Facebook son:
+
+```text
+https://srv-autenticacion-nu2g.onrender.com/api/auth/google/callback
+https://srv-autenticacion-nu2g.onrender.com/api/auth/facebook/callback
+```
+
+Configure `APP_REDIRECT_URL` como `https://srv-autenticacion-nu2g.onrender.com/api/auth/oauth/resultado` para mostrar el código temporal de prueba. El JWT no se envía en la URL. La plantilla de EmailJS debe usar `to_email`, `nombre`, `passcode` y `time`; `passcode` contiene el código y `time` vale 15 minutos. El código es de un solo uso.
 
 ## Endpoints
 
@@ -138,6 +145,6 @@ Los errores de entrada responden `400`; sesión inválida `401`; cuenta no verif
 
 ## Postman y entregables
 
-La colección está en `postman/coleccion_personal_management.json`. Configure sus variables `authUrl`, `gestionUrl` y `reportesUrl` con las direcciones públicas después del despliegue. El código de verificación se obtiene del correo de EmailJS y se ingresa en `codigoVerificacion`; OAuth se completa desde navegador y luego se intercambia el código de un solo uso.
+La colección está en `postman/coleccion_personal_management.json` y sus variables `authUrl`, `gestionUrl` y `reportesUrl` apuntan a los servicios públicos de Render. El código de verificación se obtiene del correo de EmailJS y se ingresa en `codigoVerificacion`; OAuth se completa desde el navegador y luego se intercambia el código de un solo uso.
 
-Pendiente para la entrega final: crear y verificar los servicios en Render, reemplazar las direcciones locales de Postman por los dominios públicos, capturar evidencias sin secretos en `docs/evidencias/` y generar `docs/reporte_ejemplo.pdf` desde el microservicio de reportes desplegado.
+Guarde las capturas requeridas, sin secretos visibles, en `docs/evidencias/`. Añada `docs/reporte_ejemplo.pdf` descargado desde el endpoint público de reportes usando un JWT válido. La cuenta de prueba verificada se entrega al instructor por un medio privado y nunca se guarda en el repositorio.

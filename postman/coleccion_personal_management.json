@@ -2,13 +2,13 @@
   "info": {
     "_postman_id": "3f92de76-c237-40ba-9b94-2c2f472b3204",
     "name": "Trabajo final - Gestión de personal",
-    "description": "Pruebas de autenticación, gestión y descarga PDF. Sustituya las URLs locales por las direcciones públicas una vez desplegados los servicios.",
+    "description": "Pruebas de autenticación, gestión y descarga PDF en los microservicios desplegados en Render.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    { "key": "authUrl", "value": "http://localhost:3001" },
-    { "key": "gestionUrl", "value": "http://localhost:3000" },
-    { "key": "reportesUrl", "value": "http://localhost:3002" },
+    { "key": "authUrl", "value": "https://srv-autenticacion-nu2g.onrender.com" },
+    { "key": "gestionUrl", "value": "https://srv-gestion-x319.onrender.com" },
+    { "key": "reportesUrl", "value": "https://srv-reportes-ir9g.onrender.com" },
     { "key": "correo", "value": "persona.prueba@example.com" },
     { "key": "password", "value": "ClaveSegura1" },
     { "key": "codigoVerificacion", "value": "000000" },
