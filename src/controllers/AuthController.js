@@ -33,11 +33,13 @@ class AuthController {
   }
 
   async iniciarOAuth(req, res, proveedor) {
+    res.set('Cache-Control', 'no-store');
     const url = await this.#oauthService.iniciar(proveedor);
     return res.redirect(302, url);
   }
 
   async callbackOAuth(req, res, proveedor) {
+    res.set('Cache-Control', 'no-store');
     const destino = await this.#oauthService.procesarCallback(proveedor, {
       code: req.query.code,
       state: req.query.state,

@@ -2,6 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const jwt = require('jsonwebtoken');
 const crearApp = require('../src/config/app');
+const AuthController = require('../src/controllers/AuthController');
 const crearAuthMiddleware = require('../src/middleware/authMiddleware');
 
 const configuracion = {
@@ -11,35 +12,35 @@ const configuracion = {
 };
 
 test('la API responde con JSON uniforme y protege el perfil con Bearer JWT', async t => {
-  const controlador = {
-    async registro(req, res) {
-      return res.status(201).json({ mensaje: 'creada', cuenta: { correo: req.body.correo } });
+  const authService = {
+    async registrar(datos) {
+      return { toJSON: () => ({ correo: datos.correo }) };
     },
-    async verificar(req, res) {
-      return res.status(200).json({ mensaje: 'verificada' });
+    async verificarCorreo() {
+      return { mensaje: 'verificada' };
     },
-    async reenviarVerificacion(req, res) {
-      return res.status(200).json({ mensaje: 'reenviada' });
+    async reenviarVerificacion() {
+      return { mensaje: 'reenviada' };
     },
-    async login(req, res) {
-      return res.status(200).json({ token: 'token-de-prueba' });
+    async iniciarSesion() {
+      return { token: 'token-de-prueba' };
     },
-    async iniciarOAuth(req, res, proveedor) {
-      return res.redirect(`https://proveedor.example/${proveedor}`);
-    },
-    async callbackOAuth(req, res, proveedor) {
-      return res.redirect(`https://app.example/${proveedor}`);
-    },
-    async intercambiarCodigo(req, res) {
-      return res.status(200).json({ token: 'token-de-prueba' });
-    },
-    resultadoOAuth(req, res) {
-      return res.status(200).send('resultado');
-    },
-    async perfil(req, res) {
-      return res.status(200).json({ id: req.sesion.id, correo: req.sesion.correo });
+    async obtenerPerfil(id) {
+      return { id, correo: 'persona@ejemplo.com' };
     }
   };
+  const oauthService = {
+    async iniciar(proveedor) {
+      return `https://proveedor.example/${proveedor}`;
+    },
+    async procesarCallback(proveedor) {
+      return `https://app.example/${proveedor}`;
+    },
+    async intercambiarCodigo() {
+      return { token: 'token-de-prueba' };
+    }
+  };
+  const controlador = new AuthController(authService, oauthService);
   const app = crearApp({
     configuracion,
     controlador,
@@ -62,6 +63,19 @@ test('la API responde con JSON uniforme y protege el perfil con Bearer JWT', asy
     body: JSON.stringify({ correo: 'persona@ejemplo.com' })
   });
   assert.equal(registro.status, 201);
+
+  const inicioFacebook = await fetch(`${baseUrl}/api/auth/facebook`, {
+    redirect: 'manual'
+  });
+  assert.equal(inicioFacebook.status, 302);
+  assert.equal(inicioFacebook.headers.get('cache-control'), 'no-store');
+
+  const callbackFacebook = await fetch(
+    `${baseUrl}/api/auth/facebook/callback?code=code-prueba&state=state-prueba`,
+    { redirect: 'manual' }
+  );
+  assert.equal(callbackFacebook.status, 302);
+  assert.equal(callbackFacebook.headers.get('cache-control'), 'no-store');
 
   const sinToken = await fetch(`${baseUrl}/api/auth/perfil`);
   assert.equal(sinToken.status, 401);
